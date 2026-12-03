@@ -976,13 +976,26 @@ local COLORS <const> = {
 }
 
 local Blips
+local Colors = {}
+
+local function CreateColors()
+    for i = 1, #COLORS do
+        local color = COLORS[i]
+        Colors[i] = {
+            id = color[1],
+            name = color[2],
+            hex = color[3],
+            image = ("%s/blip_colors/%d.webp"):format(CDN_URL, color[1]),
+        }
+    end
+end
+CreateColors()
 
 local function GetBlips()
     if Blips then return Blips end
 
     local gameBuild = GetGameBuildNumber()
     local sprites = {}
-    local colors = {}
 
     for i = 1, #SPRITES do
         local sprite = SPRITES[i]
@@ -995,17 +1008,7 @@ local function GetBlips()
         end
     end
 
-    for i = 1, #COLORS do
-        local color = COLORS[i]
-        colors[i] = {
-            id = color[1],
-            name = color[2],
-            hex = color[3],
-            image = ("%s/blip_colors/%d.webp"):format(CDN_URL, color[1]),
-        }
-    end
-
-    Blips = { sprites = sprites, colors = colors }
+    Blips = { sprites = sprites, colors = Colors }
     return Blips
 end
 
