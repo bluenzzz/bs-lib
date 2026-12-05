@@ -8,7 +8,7 @@ rdr3_warning 'I acknowledge that this is a prerelease build of RedM, and I am aw
 name 'bs-lib'
 author 'bluenzzz'
 description 'A library of shared functions to be used in my scripts.'
-version '2.1.1'
+version '2.2.0'
 license 'Blue Studio'
 repository 'https://github.com/bluenzzz/bs-lib'
 
