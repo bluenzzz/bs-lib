@@ -1,5 +1,3 @@
-local CDN_URL <const> = "https://cdn.bluenscripts.com/lib/fivem"
-
 local SPRITES <const> = {
     { 0, "radar_higher", 1604 },
     { 1, "radar_level", 1604 },
@@ -985,7 +983,7 @@ local function CreateColors()
             id = color[1],
             name = color[2],
             hex = color[3],
-            image = ("%s/blip_colors/%d.webp"):format(CDN_URL, color[1]),
+            image = Lib.CdnUrl("lib/fivem/blip_colors/%d.webp", color[1]),
         }
     end
 end
@@ -1003,7 +1001,7 @@ local function GetBlips()
             sprites[#sprites + 1] = {
                 id = sprite[1],
                 name = sprite[2],
-                image = ("%s/blips/%d.webp"):format(CDN_URL, sprite[1]),
+                image = Lib.CdnUrl("lib/fivem/blips/%d.webp", sprite[1]),
             }
         end
     end
