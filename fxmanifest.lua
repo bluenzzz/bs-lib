@@ -29,11 +29,13 @@ client_scripts {
     'core/cache/client.lua',
     'core/interface/client.lua',
     'core/ped/client.lua',
-    'core/hoverfy/client.lua'
+    'core/hoverfy/client.lua',
+    'core/request/client.lua'
 }
 
 server_scripts {
-    'core/version/server.lua'
+    'core/version/server.lua',
+    'core/request/server.lua'
 }
 
 files {

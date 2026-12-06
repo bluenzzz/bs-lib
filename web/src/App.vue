@@ -3,6 +3,7 @@ import { onMounted } from 'vue'
 import { fetchNui } from './hooks/fetchNui'
 import { isEnvBrowser } from './utils/misc'
 import Hoverfy from './components/Hoverfy/Hoverfy.vue'
+import Request from './components/Request/Request.vue'
 
 onMounted(() => {
   fetchNui('uiReady')
@@ -13,6 +14,7 @@ onMounted(() => {
 
 <template>
   <Hoverfy />
+  <Request />
 </template>
 
 <style scoped></style>
