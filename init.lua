@@ -27,6 +27,17 @@ if status ~= true then error(status, 2) end
 
 msgpack.setoption("ignore_invalid", true)
 
+---@param tbl table
+function table.count(tbl)
+    local count = 0
+
+    for _ in pairs(tbl) do
+        count = count + 1
+    end
+
+    return count
+end
+
 local CONTEXT <const> = IsDuplicityVersion() and "server" or "client"
 
 local function Noop() end
