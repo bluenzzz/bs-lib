@@ -4,10 +4,13 @@ import { useNuiEvent } from '@/hooks/nuiEvent'
 
 interface RequestItem {
   id: number
+  title: string
   text: string
   time: number
   acceptKey: string
+  acceptLabel: string
   declineKey: string
+  declineLabel: string
   accepted?: boolean
   startedAt: number
 }
@@ -16,10 +19,9 @@ const MAX_VISIBLE = 3
 
 const requests = ref<RequestItem[]>([])
 const visible = computed(() => requests.value.slice(0, MAX_VISIBLE))
-const hiddenCount = computed(() => requests.value.length - visible.value.length)
 
 const vTimer = {
-  mounted(element: HTMLElement, { value }: { value: RequestItem }) {
+  mounted(element: SVGElement, { value }: { value: RequestItem }) {
     element.style.animationDuration = `${value.time}s`
     element.style.animationDelay = `${value.startedAt - performance.now()}ms`
   },
@@ -52,24 +54,22 @@ useNuiEvent<{ id: number; accepted?: boolean }>('RequestRemove', async ({ id, ac
           'request--declined': request.accepted === false,
         }"
       >
+        <header class="request__header">
+          <h2 class="request__title">{{ request.title }}</h2>
+          <svg class="request__timer" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" />
+            <circle v-timer="request" class="request__progress" cx="10" cy="10" r="8" pathLength="1" />
+          </svg>
+        </header>
+
         <p class="request__text">{{ request.text }}</p>
 
-        <div v-if="index === 0" class="request__actions">
-          <span class="request__action request__action--accept">
-            <kbd>{{ request.acceptKey }}</kbd>
-            <svg viewBox="0 0 24 24" role="img" aria-label="Accept"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-          </span>
-          <span class="request__action request__action--decline">
-            <kbd>{{ request.declineKey }}</kbd>
-            <svg viewBox="0 0 24 24" role="img" aria-label="Decline"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
-          </span>
-        </div>
-
-        <span class="request__timer" v-timer="request"></span>
+        <p v-if="index === 0" class="request__hints">
+          <span><kbd class="request__key--accept">{{ request.acceptKey }}</kbd>{{ request.acceptLabel }}</span>
+          <span><kbd class="request__key--decline">{{ request.declineKey }}</kbd>{{ request.declineLabel }}</span>
+        </p>
       </li>
     </TransitionGroup>
-
-    <p v-if="hiddenCount > 0" class="requests__more">+{{ hiddenCount }}</p>
   </aside>
 </template>
 
@@ -77,18 +77,18 @@ useNuiEvent<{ id: number; accepted?: boolean }>('RequestRemove', async ({ id, ac
 .requests {
   --primary: rgb(79, 152, 255);
   --success: rgb(111, 208, 140);
-  --success-soft: rgba(111, 208, 140, 0.14);
   --danger: rgb(232, 52, 78);
-  --danger-soft: rgba(232, 52, 78, 0.18);
+  --muted: rgba(255, 255, 255, 0.72);
   --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
   --backdrop: rgba(12, 13, 16, 0.96);
-  --overlay: rgba(12, 13, 16, 0.72);
   --radius: 2.5px;
+  --accent: var(--primary);
 
   position: absolute;
   top: 22vh;
   right: 3.2rem;
-  width: min(32rem, 80vw);
+  width: min(36rem, 80vw);
 
   font-family: 'Satoshi', sans-serif;
   color: white;
@@ -100,95 +100,91 @@ useNuiEvent<{ id: number; accepted?: boolean }>('RequestRemove', async ({ id, ac
     gap: 0.8rem;
     list-style: none;
   }
-
-  &__more {
-    margin-top: 0.8rem;
-    text-align: right;
-    font-size: 1.3rem;
-    font-weight: 700;
-    text-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
-  }
 }
 
 .request {
-  position: relative;
   width: 100%;
-  padding: 1.4rem 1.6rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
+  padding: 1.6rem 1.8rem;
 
   background: var(--backdrop);
   border: 1px solid var(--line);
-  border-left: 2px solid var(--primary);
+  border-left: 2px solid var(--accent);
   border-radius: var(--radius);
-  overflow: hidden;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+  }
+
+  &__title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  &__timer {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    transform: rotate(-90deg);
+
+    circle {
+      fill: none;
+      stroke: var(--line-strong);
+      stroke-width: 2.5;
+    }
+
+    .request__progress {
+      stroke: var(--accent);
+      stroke-dasharray: 1;
+      animation: request-timer linear forwards;
+    }
+  }
 
   &__text {
-    font-size: 1.5rem;
+    margin-top: 0.5rem;
+    font-size: 1.6rem;
     font-weight: 500;
     line-height: 1.4;
+    color: var(--muted);
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
 
-  &__actions {
+  &__hints {
+    margin-top: 1.4rem;
     display: flex;
-    gap: 0.8rem;
-  }
+    gap: 2rem;
+    font-size: 1.4rem;
+    font-weight: 500;
 
-  &__action {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.8rem;
-    padding: 0.6rem;
-    border: 1px solid;
-    border-radius: var(--radius);
+    span {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
 
     kbd {
-      padding: 0.1rem 0.7rem;
+      min-width: 2.4rem;
+      padding: 0.2rem 0.6rem;
       font-family: inherit;
-      font-size: 1.3rem;
       font-weight: 700;
-      color: white;
-      background: var(--overlay);
+      text-align: center;
       border-radius: var(--radius);
     }
 
-    svg {
-      width: 1.8rem;
-      height: 1.8rem;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    .request__key--accept {
+      color: rgb(12, 13, 16);
+      background: var(--success);
     }
 
-    &--accept {
-      color: var(--success);
-      background: var(--success-soft);
-      border-color: rgba(111, 208, 140, 0.35);
+    .request__key--decline {
+      color: white;
+      background: var(--danger);
     }
-
-    &--decline {
-      color: var(--danger);
-      background: var(--danger-soft);
-      border-color: rgba(232, 52, 78, 0.4);
-    }
-  }
-
-  &__timer {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 2px;
-    background: var(--primary);
-    transform-origin: left;
-    animation: request-timer linear forwards;
   }
 
   &--waiting {
@@ -196,19 +192,11 @@ useNuiEvent<{ id: number; accepted?: boolean }>('RequestRemove', async ({ id, ac
   }
 
   &--accepted {
-    border-left-color: var(--success);
-
-    .request__timer {
-      background: var(--success);
-    }
+    --accent: var(--success);
   }
 
   &--declined {
-    border-left-color: var(--danger);
-
-    .request__timer {
-      background: var(--danger);
-    }
+    --accent: var(--danger);
   }
 }
 
@@ -232,7 +220,7 @@ useNuiEvent<{ id: number; accepted?: boolean }>('RequestRemove', async ({ id, ac
 
 @keyframes request-timer {
   to {
-    transform: scaleX(0);
+    stroke-dashoffset: 1;
   }
 }
 

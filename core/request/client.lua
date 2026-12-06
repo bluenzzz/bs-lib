@@ -1,6 +1,14 @@
 local ACCEPT_COMMAND <const> = "bs-request-accept"
 local DECLINE_COMMAND <const> = "bs-request-decline"
 
+local LABELS <const> = {
+    ["en"] = { title = "Request", accept = "Accept", decline = "Decline" },
+    ["es"] = { title = "Solicitud", accept = "Aceptar", decline = "Rechazar" },
+    ["fr"] = { title = "Demande", accept = "Accepter", decline = "Refuser" },
+    ["pt-br"] = { title = "Solicitação", accept = "Aceitar", decline = "Recusar" },
+}
+
+local Labels = LABELS[GetConvar("bs_locale", "en")] or LABELS["en"]
 local Requests = {}
 local LastRequestId = 0
 local LockedUntil = 0
@@ -41,7 +49,7 @@ local function ExpireRequest(id)
     end
 end
 
-local function AddRequest(request, text, time)
+local function AddRequest(request, text, time, title)
     LastRequestId += 1
 
     local id = LastRequestId
@@ -52,10 +60,13 @@ local function AddRequest(request, text, time)
         action = "RequestAdd",
         data = {
             id = id,
+            title = title or Labels.title,
             text = tostring(text),
             time = time,
             acceptKey = GetKeyLabel(ACCEPT_COMMAND, "Y"),
+            acceptLabel = Labels.accept,
             declineKey = GetKeyLabel(DECLINE_COMMAND, "U"),
+            declineLabel = Labels.decline,
         },
     })
 
@@ -66,19 +77,20 @@ end
 
 ---@param text string
 ---@param time? number
-function Lib.Request(text, time)
+---@param title? string
+function Lib.Request(text, time, title)
     local resource = GetInvokingResource() or RESOURCE_NAME
     Citizen.Await(Lib.UiReady)
 
     local request = { promise = promise.new(), resource = resource }
-    AddRequest(request, text, time or 15)
+    AddRequest(request, text, time or 15, title)
 
     return Citizen.Await(request.promise)
 end
 
-local function ShowRequest(serverId, text, time)
+local function ShowRequest(serverId, text, time, title)
     Citizen.Await(Lib.UiReady)
-    AddRequest({ serverId = serverId }, text, time)
+    AddRequest({ serverId = serverId }, text, time, title)
 end
 RegisterNetEvent("bs-lib:client:request:show", ShowRequest)
 

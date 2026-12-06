@@ -12,7 +12,8 @@ end
 ---@param source number
 ---@param text string
 ---@param time? number
-function Lib.Request(source, text, time)
+---@param title? string
+function Lib.Request(source, text, time, title)
     source = tonumber(source)
     if not DoesPlayerExist(source) then return false end
 
@@ -27,7 +28,7 @@ function Lib.Request(source, text, time)
     }
 
     Requests[id] = request
-    TriggerClientEvent("bs-lib:client:request:show", source, id, text, time)
+    TriggerClientEvent("bs-lib:client:request:show", source, id, text, time, title)
 
     SetTimeout(time * 1000 + 2000, function()
         if not Requests[id] then return end
