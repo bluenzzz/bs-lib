@@ -1,4 +1,4 @@
-local VERSIONS_URL <const> = "https://raw.githubusercontent.com/bluenzzz/bs-versions/refs/heads/main/index.json"
+local VERSIONS_URL <const> = "https://cdn.bluenscripts.com/versions.json"
 
 function Lib.VersionCheck()
     local resourceName = GetInvokingResource() or RESOURCE_NAME
