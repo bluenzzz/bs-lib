@@ -63,9 +63,10 @@ local function triggerServerCallback(_, event, delay, cb, ...)
 
     pendingCallbacks[key] = function(response, ...)
         if response == 'cb_invalid' then
-            response = ("callback '%s' does not exist"):format(event)
             pendingCallbacks[key] = nil
-            return promise and promise:reject(response) or error(response)
+            print(("^1callback '%s' does not exist^0"):format(event))
+            if promise then promise:resolve({}) end
+            return
         end
 
         response = { response, ... }
@@ -84,10 +85,8 @@ local function triggerServerCallback(_, event, delay, cb, ...)
 
         pendingCallbacks[key] = nil
 
-        local message = ("callback event '%s' timed out"):format(key)
-        if promise then return promise:reject(message) end
-
-        print(("^3%s^0"):format(message))
+        print(("^3callback event '%s' timed out^0"):format(key))
+        if promise then promise:resolve({}) end
     end)
 
     if promise then
