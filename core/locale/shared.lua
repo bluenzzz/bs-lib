@@ -12,7 +12,7 @@ local function FlattenLocale(localeTable, prefix, result)
     end
 end
 
-function Lib.LoadLocale(directory)
+function Lib.LoadLocale(directory, texts)
     local resourceName = GetInvokingResource() or RESOURCE_NAME
     local file = LoadResourceFile(resourceName, directory)
     if not file then return {} end
@@ -22,6 +22,13 @@ function Lib.LoadLocale(directory)
 
     local locale = Locales[resourceName] or {}
     FlattenLocale(decoded, "", locale)
+
+    if texts then
+        for path, text in pairs(texts) do
+            locale[path] = text
+        end
+    end
+
     Locales[resourceName] = locale
     return locale
 end
