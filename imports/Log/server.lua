@@ -1,20 +1,3 @@
---[[
-    Lib.Log — rich Discord webhook logs built with Components V2.
-
-    Server only: the webhook URL is a secret and logs are authoritative state.
-    Sends a single accent-colored container (title, description, fields,
-    thumbnail, image and footer) instead of a legacy embed.
-]]
-
-local COMPONENTS_V2 <const> = 32768 -- message flag IS_COMPONENTS_V2 (1 << 15)
-
-local CONTAINER <const> = 17
-local TEXT_DISPLAY <const> = 10
-local SEPARATOR <const> = 14
-local SECTION <const> = 9
-local THUMBNAIL <const> = 11
-local MEDIA_GALLERY <const> = 12
-
 local COLORS <const> = {
     default = 0x2b2d31,
     success = 0x43b581,
@@ -23,129 +6,91 @@ local COLORS <const> = {
     info = 0x5865f2,
 }
 
----@param color? string|number name ("success"), "#hex", "hex" or an integer
----@return integer
+---@param color? string|number
 local function ResolveColor(color)
+    if not color then return COLORS.default end
+
     if type(color) == "number" then return color end
-    if type(color) ~= "string" then return COLORS.default end
 
-    local named = COLORS[color]
-    if named then return named end
-
-    return tonumber((color:gsub("#", "")), 16) or COLORS.default
+    return COLORS[color] or tonumber((color:gsub("#", "")), 16) or COLORS.default
 end
 
 ---@param content string
 local function TextDisplay(content)
-    return { type = TEXT_DISPLAY, content = content }
+    return { type = 10, content = content }
 end
 
----@param large? boolean large padding instead of small
-local function Separator(large)
-    return { type = SEPARATOR, divider = true, spacing = large and 2 or 1 }
+local function Separator()
+    return { type = 14, divider = true, spacing = 1 }
 end
 
 ---@class LogField
 ---@field name string
 ---@field value string
----@field inline? boolean render as "**name:** value" on one line
+---@field inline? boolean
 
 ---@param fields LogField[]
----@return string
 local function FieldsContent(fields)
     local lines = {}
 
     for i = 1, #fields do
         local field = fields[i]
-        if field.inline then
-            lines[i] = ("**%s:** %s"):format(field.name, field.value)
-        else
-            lines[i] = ("**%s**\n%s"):format(field.name, field.value)
-        end
+        lines[i] = (field.inline and "**%s:** %s" or "**%s**\n%s"):format(field.name, field.value)
     end
 
     return table.concat(lines, "\n")
 end
 
 ---@param data LogData
----@return table container
 local function BuildContainer(data)
     local components = {}
-    local container = { type = CONTAINER, accent_color = ResolveColor(data.color), components = components }
 
-    if data.title and data.thumbnail then
-        components[#components + 1] = {
-            type = SECTION,
-            components = { TextDisplay("## " .. data.title) },
-            accessory = { type = THUMBNAIL, media = { url = data.thumbnail } },
-        }
-    elseif data.title then
-        components[#components + 1] = TextDisplay("## " .. data.title)
+    if data.title then
+        local title = TextDisplay("## " .. data.title)
+        components[1] = data.thumbnail and { type = 9, components = { title }, accessory = { type = 11, media = { url = data.thumbnail } } } or title
     end
 
-    if data.description then
-        components[#components + 1] = TextDisplay(data.description)
-    end
+    if data.description then components[#components + 1] = TextDisplay(data.description) end
 
     if data.fields and data.fields[1] then
         if components[1] then components[#components + 1] = Separator() end
+
         components[#components + 1] = TextDisplay(FieldsContent(data.fields))
     end
 
-    if data.image then
-        components[#components + 1] = { type = MEDIA_GALLERY, items = { { media = { url = data.image } } } }
-    end
+    if data.image then components[#components + 1] = { type = 12, items = { { media = { url = data.image } } } } end
 
-    local stamp = data.timestamp ~= false and ("<t:%d:F>"):format(os.time()) or nil
-    local footer
-    if data.footer and stamp then
-        footer = ("-# %s • %s"):format(data.footer, stamp)
-    elseif data.footer then
-        footer = "-# " .. data.footer
-    elseif stamp then
-        footer = "-# " .. stamp
-    end
+    local footer = data.footer and "-# " .. data.footer
+    if data.timestamp ~= false then footer = (footer and footer .. " • " or "-# ") .. ("<t:%d:F>"):format(os.time()) end
 
     if footer then
         if components[1] then components[#components + 1] = Separator() end
+
         components[#components + 1] = TextDisplay(footer)
     end
 
-    return container
+    return { type = 17, accent_color = ResolveColor(data.color), components = components }
 end
 
 ---@class LogData
----@field webhook string Discord webhook URL (required)
----@field title? string shown as the heading
----@field description? string body text under the title
----@field color? string|number accent bar: name, "#hex" or integer
----@field fields? LogField[] key/value blocks
----@field thumbnail? string small image shown top-right of the title
----@field image? string large image shown at the bottom
----@field footer? string small muted line at the bottom
----@field timestamp? boolean append a localized Discord timestamp to the footer (default true)
----@field username? string override the webhook name for this message
----@field avatar? string override the webhook avatar for this message
+---@field webhook string
+---@field title? string
+---@field description? string
+---@field color? string|number
+---@field fields? LogField[]
+---@field thumbnail? string
+---@field image? string
+---@field footer? string
+---@field timestamp? boolean
+---@field username? string
+---@field avatar? string
 
----Sends a Components V2 log message to a Discord webhook.
 ---@param data LogData
----@param cb? fun(success: boolean, status: integer) called with the Discord answer
----@return boolean sent whether the request was queued (false on invalid input)
+---@param cb? fun(success: boolean, status: integer)
 local function Log(data, cb)
-    if type(data) ~= "table" or type(data.webhook) ~= "string" or data.webhook == "" then
-        print("^1[bs-lib] Lib.Log: missing or invalid 'webhook'^0")
-        return false
-    end
+    if not data.webhook or data.webhook == "" then return print("^1[bs-lib] Lib.Log: missing 'webhook'^0") end
 
-    local body = {
-        flags = COMPONENTS_V2,
-        components = { BuildContainer(data) },
-    }
-
-    if data.username then body.username = data.username end
-    if data.avatar then body.avatar_url = data.avatar end
-
-    -- channel webhooks need with_components to accept (non-interactive) components
+    local body = { flags = 32768, components = { BuildContainer(data) }, username = data.username, avatar_url = data.avatar }
     local url = data.webhook .. (data.webhook:find("?", 1, true) and "&" or "?") .. "with_components=true"
 
     PerformHttpRequest(url, function(status, text)
