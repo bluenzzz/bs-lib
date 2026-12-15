@@ -2,10 +2,30 @@ local ACCEPT_COMMAND <const> = "bs-request-accept"
 local DECLINE_COMMAND <const> = "bs-request-decline"
 
 local LABELS <const> = {
-    ["en"] = { title = "Request", accept = "Accept", decline = "Decline" },
-    ["es"] = { title = "Solicitud", accept = "Aceptar", decline = "Rechazar" },
-    ["fr"] = { title = "Demande", accept = "Accepter", decline = "Refuser" },
-    ["pt-br"] = { title = "Solicitação", accept = "Aceitar", decline = "Recusar" },
+    ["en"]    = { title = "Request",     accept = "Accept",         decline = "Decline" },
+    ["es"]    = { title = "Solicitud",   accept = "Aceptar",        decline = "Rechazar" },
+    ["fr"]    = { title = "Demande",     accept = "Accepter",       decline = "Refuser" },
+    ["pt-br"] = { title = "Solicitação", accept = "Aceitar",        decline = "Recusar" },
+    ["pt-pt"] = { title = "Pedido",      accept = "Aceitar",        decline = "Recusar" },
+    ["de"]    = { title = "Anfrage",     accept = "Annehmen",       decline = "Ablehnen" },
+    ["it"]    = { title = "Richiesta",   accept = "Accetta",        decline = "Rifiuta" },
+    ["nl"]    = { title = "Verzoek",     accept = "Accepteren",     decline = "Weigeren" },
+    ["pl"]    = { title = "Prośba",      accept = "Akceptuj",       decline = "Odrzuć" },
+    ["cs"]    = { title = "Žádost",      accept = "Přijmout",       decline = "Odmítnout" },
+    ["ro"]    = { title = "Cerere",      accept = "Acceptă",        decline = "Refuză" },
+    ["sv"]    = { title = "Förfrågan",   accept = "Acceptera",      decline = "Avböj" },
+    ["tr"]    = { title = "İstek",       accept = "Kabul Et",       decline = "Reddet" },
+    ["ru"]    = { title = "Запрос",      accept = "Принять",        decline = "Отклонить" },
+    ["uk"]    = { title = "Запит",       accept = "Прийняти",       decline = "Відхилити" },
+    ["ar"]    = { title = "طلب",         accept = "قبول",          decline = "رفض" },
+    ["hi"]    = { title = "अनुरोध",       accept = "स्वीकार करें",      decline = "अस्वीकार करें" },
+    ["id"]    = { title = "Permintaan",  accept = "Terima",         decline = "Tolak" },
+    ["vi"]    = { title = "Yêu cầu",     accept = "Chấp nhận",      decline = "Từ chối" },
+    ["th"]    = { title = "คำขอ",        accept = "ยอมรับ",          decline = "ปฏิเสธ" },
+    ["zh-cn"] = { title = "请求",         accept = "接受",           decline = "拒绝" },
+    ["zh-tw"] = { title = "請求",         accept = "接受",           decline = "拒絕" },
+    ["ja"]    = { title = "リクエスト",    accept = "承認",           decline = "拒否" },
+    ["ko"]    = { title = "요청",         accept = "수락",            decline = "거절" },
 }
 
 local Labels = LABELS[GetConvar("bs_locale", "en")] or LABELS["en"]
