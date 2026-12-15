@@ -30,7 +30,8 @@ client_scripts {
     'core/interface/client.lua',
     'core/ped/client.lua',
     'core/hoverfy/client.lua',
-    'core/request/client.lua'
+    'core/request/client.lua',
+    'core/progress/client.lua'
 }
 
 server_scripts {

@@ -4,6 +4,7 @@ import { fetchNui } from './hooks/fetchNui'
 import { isEnvBrowser } from './utils/misc'
 import Hoverfy from './components/Hoverfy/Hoverfy.vue'
 import Request from './components/Request/Request.vue'
+import Progress from './components/Progress/Progress.vue'
 
 onMounted(() => {
   fetchNui('uiReady')
@@ -15,6 +16,7 @@ onMounted(() => {
 <template>
   <Hoverfy />
   <Request />
+  <Progress />
 </template>
 
 <style scoped></style>
