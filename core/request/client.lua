@@ -33,14 +33,6 @@ local Requests = {}
 local LastRequestId = 0
 local LockedUntil = 0
 
-local function GetKeyLabel(command, defaultKey)
-    if GAME_NAME == "redm" then return defaultKey end
-
-    local control = GetHashKey(("+%s_mapper"):format(command)) | 0x80000000
-    local button = GetControlInstructionalButton(2, control, true)
-    return button:match("^t_(.+)$") or defaultKey
-end
-
 local function RemoveRequest(index, accepted)
     local request = table.remove(Requests, index)
 
