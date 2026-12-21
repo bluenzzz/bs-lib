@@ -9,6 +9,7 @@ interface ProgressShow {
   duration: number
   cancelKey?: string
   cancelLabel: string
+  color?: string
 }
 
 interface ProgressHide {
@@ -43,6 +44,7 @@ useNuiEvent<ProgressShow | ProgressHide>('Progress', (data) => {
       duration: data.duration,
       cancelKey: data.cancelKey,
       cancelLabel: data.cancelLabel,
+      color: data.color,
       state: 'running',
     }
     return
@@ -65,6 +67,7 @@ useNuiEvent<ProgressShow | ProgressHide>('Progress', (data) => {
       :key="progress.id"
       class="progress"
       :class="`progress--${progress.state}`"
+      :style="progress.color ? { '--primary': progress.color } : undefined"
       role="progressbar"
       :aria-label="progress.label"
       aria-live="polite"

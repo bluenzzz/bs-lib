@@ -48,7 +48,7 @@ local function HideProgress(progress, completed)
     })
 end
 
----@param data { label: string, duration: number, canCancel?: boolean, distance?: number }
+---@param data { label: string, duration: number, canCancel?: boolean, distance?: number, color?: string }
 ---@return boolean completed
 function Lib.Progress(data)
     if Current then return false end
@@ -76,6 +76,7 @@ function Lib.Progress(data)
             duration = data.duration,
             cancelKey = progress.canCancel and GetKeyLabel(CANCEL_COMMAND, "X") or nil,
             cancelLabel = CancelLabel,
+            color = data.color,
         },
     })
 
